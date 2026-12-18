@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Risk Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1226; --card:#181c38; --card2:#1f2446; --text:#eef0ff; --muted:#9aa0c7;
+    --line:#2b3160; --accent:#7c6cff; --accent2:#22d3ee; --good:#34d399; --bad:#fb7185;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Inter,system-ui,sans-serif; color:var(--text);
+    background:radial-gradient(900px 500px at 10% -10%,#2a2470 0%,transparent 60%),
+               radial-gradient(800px 500px at 100% 0%,#0b4a66 0%,transparent 55%),var(--bg);
+    min-height:100vh;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:40px 16px 60px}
+  header{text-align:center;margin-bottom:32px}
+  header h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px;letter-spacing:-.02em;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  header p{color:var(--muted);margin:0}
+  .grid{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;align-items:start}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:20px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .card h2{margin:0 0 4px;font-size:18px}
+  .card .sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+  .section{margin:22px 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent2);font-weight:600}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:560px){.fields{grid-template-columns:1fr}}
+  label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}
+  label output{color:var(--text);font-weight:600}
+  input[type=number],select{
+    width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);
+    background:#12162f;color:var(--text);font:inherit;outline:none;transition:.2s}
+  input[type=number]:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,108,255,.25)}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  button{
+    width:100%;margin-top:26px;padding:14px;border:0;border-radius:14px;font:inherit;font-weight:600;font-size:16px;
+    color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--accent),#4f8cff);
+    box-shadow:0 10px 25px rgba(124,108,255,.4);transition:.2s}
+  button:hover{transform:translateY(-1px)}
+  button:disabled{opacity:.6;cursor:wait}
+  .result{position:sticky;top:20px;text-align:center}
+  .gauge{width:210px;height:210px;margin:10px auto 16px;border-radius:50%;display:grid;place-items:center;
+    background:conic-gradient(var(--muted) 0%,#2b3160 0);transition:background .6s}
+  .gauge .inner{width:160px;height:160px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+  .gauge .pct{font-size:38px;font-weight:700}
+  .gauge .cap{font-size:12px;color:var(--muted);margin-top:-18px}
+  .badge{display:inline-block;padding:8px 18px;border-radius:999px;font-weight:700;font-size:15px;background:#2b3160;color:var(--muted)}
+  .badge.good{background:rgba(52,211,153,.15);color:var(--good)}
+  .badge.bad{background:rgba(251,113,133,.15);color:var(--bad)}
+  .hint{color:var(--muted);font-size:13px;margin-top:14px;min-height:20px}
+  .err{color:var(--bad)}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Student Risk Predictor</h1>
+    <p>Enter a student's details and get an instant prediction from a Logistic Regression model.</p>
+  </header>
+
+  <div class="grid">
+    <form id="form" class="card" autocomplete="off">
+      <h2>Student profile</h2>
+      <div class="sub">Adjust the sliders or type values directly.</div>
+
+      <div class="section">Background</div>
+      <div class="fields">
+        <div>
+          <label>Gender</label>
+          <select name="gender">
+            <option>Female</option><option>Male</option><option>Non-binary</option>
+          </select>
+        </div>
+        <div>
+          <label>Scholarship</label>
+          <select name="scholarship"><option value="0">No</option><option value="1">Yes</option></select>
+        </div>
+        <div><label>High school GPA <output></output></label>
+          <input type="range" name="high_school_gpa" min="0" max="4" step="0.01" value="3"></div>
+        <div><label>Admission score <output></output></label>
+          <input type="range" name="admission_score" min="0" max="100" step="1" value="70"></div>
+      </div>
+
+      <div class="section">Habits &amp; engagement</div>
+      <div class="fields">
+        <div><label>Attendance % <output></output></label>
+          <input type="range" name="attendance_pct" min="0" max="100" step="1" value="85"></div>
+        <div><label>Study hours / week <output></output></label>
+          <input type="range" name="study_hours_week" min="0" max="60" step="1" value="15"></div>
+        <div><label>Part-time job hours / week <output></output></label>
+          <input type="range" name="part_time_job_hours" min="0" max="40" step="1" value="5"></div>
+        <div><label>LMS logins / week <output></output></label>
+          <input type="range" name="lms_logins_week" min="0" max="50" step="1" value="10"></div>
+        <div><label>Stress index <output></output></label>
+          <input type="range" name="stress_index" min="0" max="10" step="0.1" value="5"></div>
+      </div>
+
+      <div class="section">Academic performance</div>
+      <div class="fields">
+        <div><label>Semester 1 GPA <output></output></label>
+          <input type="range" name="sem1_gpa" min="0" max="4" step="0.01" value="3"></div>
+        <div><label>Sem 1 credits passed % <output></output></label>
+          <input type="range" name="sem1_credits_passed_pct" min="0" max="100" step="1" value="90"></div>
+        <div><label>Semester 2 GPA <output></output></label>
+          <input type="range" name="sem2_gpa" min="0" max="4" step="0.01" value="3"></div>
+        <div><label>Final GPA <output></output></label>
+          <input type="range" name="final_gpa" min="0" max="4" step="0.01" value="3"></div>
+      </div>
+
+      <button id="btn" type="submit">Predict</button>
+    </form>
+
+    <aside class="card result">
+      <h2>Prediction</h2>
+      <div class="sub">Probability of the positive class</div>
+      <div class="gauge" id="gauge"><div class="inner"><div><div class="pct" id="pct">--</div></div></div></div>
+      <span class="badge" id="badge">Waiting for input</span>
+      <div class="hint" id="hint">Fill in the form and press Predict.</div>
+    </aside>
+  </div>
+  <footer>Powered by Flask &amp; scikit-learn</footer>
+</div>
+
+<script>
+const form = document.getElementById('form');
+const btn = document.getElementById('btn');
+
+// live value display next to each slider
+form.querySelectorAll('input[type=range]').forEach(r => {
+  const out = r.parentElement.querySelector('output');
+  const sync = () => out.textContent = r.value;
+  r.addEventListener('input', sync); sync();
+});
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  btn.disabled = true; btn.textContent = 'Predicting...';
+  const payload = Object.fromEntries(new FormData(form).entries());
+  try {
+    const res = await fetch('/predict', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || 'Request failed');
+    show(d);
+  } catch (err) {
+    document.getElementById('hint').innerHTML = '<span class="err">' + err.message + '</span>';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Predict';
+  }
+});
+
+function show(d) {
+  const bad = d.prediction === 1;
+  const color = bad ? 'var(--bad)' : 'var(--good)';
+  document.getElementById('gauge').style.background =
+    `conic-gradient(${color} ${d.probability}%, #2b3160 0)`;
+  document.getElementById('pct').textContent = d.probability.toFixed(1) + '%';
+  const badge = document.getElementById('badge');
+  badge.textContent = d.label;
+  badge.className = 'badge ' + (bad ? 'bad' : 'good');
+  document.getElementById('hint').textContent = 'Model confidence: ' + d.confidence.toFixed(1) + '%';
+}
+</script>
+</body>
+</html>
