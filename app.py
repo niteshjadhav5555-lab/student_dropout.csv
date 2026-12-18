@@ -10,7 +10,7 @@ import pandas as pd
 from flask import Flask, jsonify, render_template, request
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH = os.path.join(BASE_DIR, "logistic_regression.pkl")
+MODEL_PATH = os.path.join(BASE_DIR, "logistict_regression.pkl")
 
 # Labels for the two classes. Change these to match what your target means.
 LABEL_POSITIVE = "At Risk"     # class 1
